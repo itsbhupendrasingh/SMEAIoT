@@ -17,9 +17,10 @@
 
 <p align="center">
   <a href="https://www.nuttyengineer.com/sdk/">SDK page</a> ·
+  <a href="https://www.nuttyengineer.com/docs/examples/">Examples</a> ·
+  <a href="https://www.nuttyengineer.com/project-builder/">Project Builder</a> ·
   <a href="#install">Install</a> ·
   <a href="#quick-start">Quick start</a> ·
-  <a href="#examples">Examples</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
   <a href="https://github.com/itsbhupendrasingh/sme-aiot-python">Python SDK</a>
 </p>
@@ -70,6 +71,12 @@ void loop() {
   SME.run();                      // non-blocking, keep it at the top
 }
 ```
+
+## Next steps
+
+- 📘 **[Examples](https://www.nuttyengineer.com/docs/examples/)**: project templates for every board: the code, the parts, the wiring and the app widgets.
+- 🧩 **[Project Builder](https://www.nuttyengineer.com/project-builder/)**: pick a NuttyFi board and parts, and get a complete SME AIoT program with the pins already set.
+- ⬇️ **[SDK page](https://www.nuttyengineer.com/sdk/)**: both SDKs, what's new, checksums and older versions.
 
 ## Why this SDK
 
@@ -139,6 +146,8 @@ and NuttyFi32 (pick the board in Tools › Board). No extra libraries or wiring 
 
 Each sketch has five values to fill in at the top: Dashboard ID, device token, firmware
 version, WiFi name and password.
+
+More project templates, with the parts and the wiring: the [Examples page](https://www.nuttyengineer.com/docs/examples/).
 
 ## One pin map for both boards
 
