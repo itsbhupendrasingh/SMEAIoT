@@ -1,25 +1,30 @@
-# SME AIoT SDK
+<p align="center">
+  <a href="https://www.nuttyengineer.com/sdk/"><img src="extras/banner.jpg" alt="SME AIoT SDK for Arduino" width="100%"></a>
+</p>
 
-A developer SDK for SME CloudWidgets devices on ESP8266 and ESP32. You write the
-sketch and keep full control of the hardware; the SDK handles the connection, the
-batched sync and the security.
+<p align="center">
+  <img src="https://img.shields.io/badge/SDK-v1.0.0-2563eb" alt="SDK v1.0.0">
+  <img src="https://img.shields.io/badge/Arduino%20IDE-Library%20Manager-00979D" alt="Arduino Library Manager">
+  <img src="https://img.shields.io/badge/boards-ESP8266%20%C2%B7%20ESP32-0ea5e9" alt="ESP8266 and ESP32">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-16a34a" alt="MIT license"></a>
+  <a href="https://pypi.org/project/sme-aiot/"><img src="https://img.shields.io/badge/Python%20SDK-sme--aiot-3776AB" alt="Python SDK"></a>
+</p>
 
-Version 1.0.0.
+<p align="center">
+  <b>Connect NuttyFi boards to the SME AIoT cloud in a few lines.</b><br>
+  You write the sketch and keep full control of the hardware; the SDK handles the connection, the batched sync and the security.
+</p>
 
-## What it does
+<p align="center">
+  <a href="https://www.nuttyengineer.com/sdk/">SDK page</a> ·
+  <a href="#install">Install</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#examples">Examples</a> ·
+  <a href="CHANGELOG.md">Changelog</a> ·
+  <a href="https://github.com/itsbhupendrasingh/sme-aiot-python">Python SDK</a>
+</p>
 
-- **One batched sync.** Write one pin or a hundred; only the changed pins go out,
-  and they travel together in a single payload. Values can be integers, floats,
-  digital states or short strings.
-- **Both directions.** `publish()` sends device to cloud; `SME_LISTEN(TPx)` runs
-  when the dashboard writes a pin.
-- **MQTT first, HTTP fallback.** Real-time control over a persistent MQTT link
-  when the backend offers it (commands at QoS 1, telemetry at QoS 0), with HTTPS
-  taking over automatically whenever MQTT is not available.
-- **Verified TLS.** The server certificate is checked against a pinned root, so
-  the device will not talk to an imposter.
-- **Bounded by design.** Outbound traffic is rate limited and every buffer is a
-  fixed size, so a fast loop or a flood of commands cannot crash the firmware.
+---
 
 ## Install
 
@@ -66,7 +71,33 @@ void loop() {
 }
 ```
 
-## How a device connects
+## Why this SDK
+
+- **One batched sync.** Write one pin or a hundred; only the changed pins go out,
+  and they travel together in a single payload. Values can be integers, floats,
+  digital states or short strings.
+- **Both directions.** `publish()` sends device to cloud; `SME_LISTEN(TPx)` runs
+  when the dashboard writes a pin.
+- **MQTT first, HTTP fallback.** Real-time control over a persistent MQTT link
+  when the backend offers it (commands at QoS 1, telemetry at QoS 0), with HTTPS
+  taking over automatically whenever MQTT is not available.
+- **Verified TLS.** The server certificate is checked against a pinned root, so
+  the device will not talk to an imposter.
+- **Bounded by design.** Outbound traffic is rate limited and every buffer is a
+  fixed size, so a fast loop or a flood of commands cannot crash the firmware.
+
+## Supported boards
+
+| Board | In Tools > Board | Chip |
+|---|---|---|
+| NuttyFi 2.0 | ESP8266 > NodeMCU 1.0 (ESP-12E Module) | ESP8266 |
+| NuttyFi32 | esp32 > ESP32 Dev Module | ESP32 |
+
+Linux boards (Raspberry Pi, Jetson, Coral and others) use the same calls through the
+[Python SDK](https://pypi.org/project/sme-aiot/): `pip install sme-aiot`.
+
+<details>
+<summary><b>How a device connects</b></summary>
 
 1. **Power on**: `SME.begin()` prints the logo and starts joining WiFi.
 2. **WiFi**: the router lets the board in (usually 2–8 s). If it has not joined after
@@ -88,6 +119,8 @@ void loop() {
 If MQTT drops, the broker marks the board offline after about 15 s and the board
 carries on over HTTPS (data, commands every 0.4 s, a heartbeat every 30 s) until MQTT is
 back, then steps 5–7 repeat. If WiFi drops, the board waits and continues from step 5.
+
+</details>
 
 ## Examples
 
@@ -188,7 +221,7 @@ and call `Serial.begin(115200)` before `SME.begin()`. The Serial Monitor then sh
 |_____/|_|  |_|______| /_/    \_\_____\___/|_|
 
 v1.0.0 on NuttyFi2.0
-Firmware: 0.0.1
+Firmware: 1.0.0
 
 [SME] Connecting to WiFi "Your_WiFi"...
 [SME] WiFi connected, IP 192.168.1.50
@@ -213,7 +246,8 @@ the token, passwords, MQTT login, dashboard id, server addresses or memory. `SME
 before `SME.begin()` keeps the status lines but hides the logo. The Messenger's chat
 lines (`[APP -> DEVICE]`, `[DEVICE -> APP]`) always show, with or without `SME_PRINT`.
 
-## Latency
+<details>
+<summary><b>Latency</b></summary>
 
 Values published within 200 ms of each other are collected and leave together in one
 message (`SME_FLUSH_INTERVAL`), so graph lines share one timestamp. Right after MQTT
@@ -226,6 +260,8 @@ values. Otherwise:
 | MQTT: almost none; HTTPS: one request (about 0.2-1 s on ESP8266) | how it is sent |
 | app -> device over HTTPS (no MQTT): up to 0.4 s | polling, `SME_COMMAND_POLL_INTERVAL` |
 | more than 8 sends at once, then 5 a second | the rate limit that protects the server (`SME_RATE_BURST`, `SME_RATE_PER_SEC`); the latest value always goes out |
+
+</details>
 
 ## Timers (SME.clock)
 
@@ -297,7 +333,8 @@ This SDK gives the developer the identity directly — there is no on-device
 pairing screen. Create a device on the SME app, copy its **Dashboard ID** and
 **token**, and pass them to `begin()`.
 
-## Tuning
+<details>
+<summary><b>Tuning</b></summary>
 
 Settings live in `src/SMEConfig.h`; change them there. (A `#define` in the sketch
 only reaches the sketch itself, not the SDK's own files.) Common ones:
@@ -319,3 +356,11 @@ only reaches the sketch itself, not the SDK's own files.) Common ones:
 | `SME_JSON_CAPACITY` | 2048 | bytes per batched payload |
 | `SME_TLS_VERIFY` | 1 | verify the API certificate |
 | `SME_MQTT_TLS_VERIFY` | follows `SME_TLS_VERIFY` | verify the broker certificate |
+
+</details>
+
+---
+
+<p align="center">
+  Made by <a href="https://www.nuttyengineer.com/">Nutty Engineer</a> · SME AIoT · MIT license
+</p>
