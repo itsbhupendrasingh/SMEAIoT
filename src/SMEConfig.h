@@ -15,7 +15,7 @@
 
 // ---- Device identity defaults ----------------------------------------------
 // This SDK's version (also in library.properties).
-#define SME_SDK_VERSION "1.0.0"
+#define SME_SDK_VERSION "1.1.0"
 
 // 1: SME.begin() prints the SME AIoT logo with the versions in the Serial
 // Monitor (call Serial.begin() first). 0: no logo. A sketch turns it off with
@@ -30,6 +30,14 @@
     #define SME_DEVICE_TYPE "NuttyFi2.0 (ESP8266)"
   #elif defined(ESP32)
     #define SME_DEVICE_TYPE "NuttyFi32 (ESP32)"
+  #elif defined(ARDUINO_PIMORONI_PICO_PLUS_2W)
+    #define SME_DEVICE_TYPE "Pimoroni Pico Plus 2W (RP2350)"
+  #elif defined(ARDUINO_ARCH_RP2040) && !defined(ARDUINO_ARCH_MBED) && defined(PICO_RP2350)
+    #define SME_DEVICE_TYPE "Raspberry Pi Pico 2 W (RP2350)"
+  #elif defined(ARDUINO_ARCH_RP2040) && !defined(ARDUINO_ARCH_MBED)
+    #define SME_DEVICE_TYPE "Raspberry Pi Pico W (RP2040)"
+  #elif defined(ARDUINO_ARCH_MBED)
+    #define SME_DEVICE_TYPE "Arduino Nano RP2040 Connect (RP2040)"
   #else
     #define SME_DEVICE_TYPE "SME-Device"
   #endif
@@ -41,6 +49,14 @@
     #define SME_BOARD_NAME "NuttyFi2.0"
   #elif defined(ESP32)
     #define SME_BOARD_NAME "NuttyFi32"
+  #elif defined(ARDUINO_PIMORONI_PICO_PLUS_2W)
+    #define SME_BOARD_NAME "PicoPlus2W"
+  #elif defined(ARDUINO_ARCH_RP2040) && !defined(ARDUINO_ARCH_MBED) && defined(PICO_RP2350)
+    #define SME_BOARD_NAME "Pico2W"
+  #elif defined(ARDUINO_ARCH_RP2040) && !defined(ARDUINO_ARCH_MBED)
+    #define SME_BOARD_NAME "PicoW"
+  #elif defined(ARDUINO_ARCH_MBED)
+    #define SME_BOARD_NAME "NanoRP2040"
   #else
     #define SME_BOARD_NAME "SME-Device"
   #endif
@@ -287,6 +303,12 @@
 // (auto reconnect).
 #ifndef SME_WIFI_RETRY_INTERVAL
   #define SME_WIFI_RETRY_INTERVAL 20000
+#endif
+// Boards that do not rejoin by themselves (Pico W family, Nano RP2040 Connect): after
+// a drop the SDK calls begin() again this long afterwards (then every
+// SME_WIFI_RETRY_INTERVAL). Long enough not to cut short a join already under way.
+#ifndef SME_WIFI_REJOIN_DELAY
+  #define SME_WIFI_REJOIN_DELAY 8000
 #endif
 
 // ---- Debug ------------------------------------------------------------------

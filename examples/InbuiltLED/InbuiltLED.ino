@@ -1,8 +1,10 @@
 /*
- * SME AIoT - Inbuilt LED        (NuttyFi 2.0 and NuttyFi32)
+ * SME AIoT - Inbuilt LED        (NuttyFi 2.0, NuttyFi32, Pico W, Nano RP2040 Connect ...)
+ * Guide & more examples: https://www.nuttyengineer.com/docs/examples/sdk-examples/
  *
  * Switch the board's LED on and off from the app
- * (NuttyFi 2.0: D4, NuttyFi32: GPIO13; SME.led() picks the right one).
+ * (NuttyFi 2.0: D4, NuttyFi32: GPIO13, Pico W: the on-board LED,
+ * Nano RP2040 Connect: D13; SME.led() picks the right one).
  *
  * App widget: Switch on TP0 (OFF = 0, ON = 1).
  *
@@ -12,6 +14,9 @@
  * Board: Tools > Board >
  *   NuttyFi 2.0 : ESP8266 > "NodeMCU 1.0 (ESP-12E Module)"
  *   NuttyFi32   : esp32   > "ESP32 Dev Module"
+ *   Pico W / Pico 2 W : Raspberry Pi Pico/RP2040/RP2350 > "Raspberry Pi Pico W" / "Raspberry Pi Pico 2W"
+ *   Nano RP2040 Connect: Arduino Mbed OS Nano Boards > "Arduino Nano RP2040 Connect"
+ *                        (also install the WiFiNINA library)
  * Serial Monitor: 115200 baud.
  *
  * Fill in the five values below from your device in the SME AIoT app.
@@ -32,7 +37,7 @@
 SME_LISTEN(TP0)                     // the Switch on TP0 changed
 {
   bool on = payload.toBool();       // "1" = ON, "0" = OFF
-  SME.led(on);                      // board LED: NuttyFi 2.0 D4, NuttyFi32 GPIO13
+  SME.led(on);                      // the board's own LED (SME.led() knows which pin)
 
   Serial.print("LED: ");
   Serial.println(on ? "ON" : "OFF");

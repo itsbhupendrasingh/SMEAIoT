@@ -1,11 +1,5 @@
 #include "SMEHttp.h"
 
-#if defined(ESP8266)
-  #include <ESP8266WiFi.h>
-#elif defined(ESP32)
-  #include <WiFi.h>
-#endif
-
 void SMEHttp::begin(const char* baseUrl, const char* token, const char* dashId, const char* fw) {
   _baseUrl = baseUrl;
   _token   = token;
@@ -13,7 +7,7 @@ void SMEHttp::begin(const char* baseUrl, const char* token, const char* dashId, 
   _fw      = fw;
   _authHeader = String("Device ") + (token ? token : "");  // built once, reused on every request
   sme_tls_setup(_client, SME_TLS_VERIFY);
-#if defined(ESP8266)
+#if defined(SME_TLS_BEARSSL)
   _client.setSession(&_session);   // resume the TLS session instead of a full handshake
 #endif
   sme_set_timeout_ms(_client, 15000);   // ms on every board (was ~4 h on NuttyFi32 core 2.x)
@@ -48,14 +42,14 @@ bool SMEHttp::registerDevice(char* deviceId, char* mqttHost, int& mqttPort, bool
   body["token"]            = _token;
   body["device_type"]      = SME_DEVICE_TYPE;
   body["firmware_version"] = _fw;
-  body["mac_address"]      = WiFi.macAddress();
+  body["mac_address"]      = sme_mac_string();
   body["ip_address"]       = WiFi.localIP().toString();
 
   char payload[320];
   size_t n = serializeJson(body, payload, sizeof(payload));
 
   int code = http.POST((uint8_t*)payload, n);
-  SME_LOGF("[SME] register -> %d (heap %u)\n", code, (unsigned)ESP.getFreeHeap());
+  SME_LOGF("[SME] register -> %d (heap %u)\n", code, (unsigned)sme_free_heap());
 
   bool ok = false;
   if (code == 200 || code == 201) {

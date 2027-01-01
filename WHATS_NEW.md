@@ -1,4 +1,15 @@
-# SME AIoT SDK — What changed and what's next (final build, 2026-11-20)
+# SME AIoT SDK — What changed and what's next
+
+## 1.1.0 (2026-11-24): more Wi-Fi boards
+
+The SDK now runs on the Raspberry Pi Pico W family (Pico W, Pico 2 W, Pimoroni Pico Plus
+2W, Galactic / Stellar Unicorn, Badger 2350) and the Arduino Nano RP2040 Connect, with
+the same sketch and calls as on NuttyFi. See "Boards" in README.md for the board
+package to install and the board to pick. Details in CHANGELOG.md.
+
+---
+
+## 1.0.0 build notes (2026-11-20)
 
 All features (clock, LED/board helpers, messenger, banner, payload helpers) are kept.
 Examples are now only the seven listed at the end.

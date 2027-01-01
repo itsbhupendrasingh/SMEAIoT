@@ -5,13 +5,7 @@
 #include <sys/time.h>
 #include <string.h>
 #include <stdlib.h>
-#include "SMETls.h"   // sme_set_timeout_ms()
-
-#if defined(ESP8266)
-  #include <ESP8266WiFi.h>
-#elif defined(ESP32)
-  #include <WiFi.h>
-#endif
+#include "SMETls.h"   // sme_set_timeout_ms(), SMEPlatform.h
 
 // Bootstrap the device clock from an HTTP "Date:" header fetched over PLAIN http
 // (port 80) against our own backend.
@@ -115,9 +109,6 @@ inline uint32_t sme_fetch_http_time(const char* baseUrl) {
 // Set the system clock (UTC) from an epoch. Returns false if the epoch is bogus.
 inline bool sme_set_clock(uint32_t epoch) {
   if (epoch < 1700000000UL) return false;
-  struct timeval tv;
-  tv.tv_sec  = (time_t)epoch;
-  tv.tv_usec = 0;
-  settimeofday(&tv, nullptr);
+  sme_set_system_time(epoch);   // SMEPlatform.h: settimeofday, or the Mbed RTC on NINA
   return true;
 }

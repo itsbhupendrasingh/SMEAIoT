@@ -1,11 +1,6 @@
 #include "SMEAIoT.h"
 #include <time.h>
-
-#if defined(ESP8266)
-  #include <ESP8266WiFi.h>
-#elif defined(ESP32)
-  #include <WiFi.h>
-#endif
+#include "SMEPlatform.h"
 
 #include "net/SMETimeHttp.h"   // clock bootstrap from the backend's HTTP Date header
 
@@ -120,7 +115,6 @@ void SMEClass::run() {
           _onlineAt    = millis();
           if (!_mqttUpSaid) {
             _say(F("MQTT connected - live updates on; unplugged board shows offline in ~15s"));
-            _say(F("Getting the latest values from the cloud..."));
             _mqttUpSaid = true; _mqttDownSaid = false;
           }
         } else {
@@ -191,12 +185,20 @@ bool SMEClass::timeReady() {
     return true;
   }
 
+  // Boards whose Wi-Fi chip keeps network time itself (NINA): take it from there.
+  if (sme_set_clock(sme_platform_epoch())) {
+    _clockValid = true;
+    SME_TAG(F("time synced"));
+    if (_ntpWaitSaid) _say(F("Time synced"));
+    return true;
+  }
+
   unsigned long now = millis();
 
   // Kick NTP (non-blocking) and re-kick on a timer until it lands — never block the
   // loop, and never give up after one try.
   if (!_ntpStarted || now - _lastTimeKick >= SME_TIME_RETRY_INTERVAL) {
-    configTime(0, 0, "pool.ntp.org", "time.nist.gov", "time.google.com");
+    sme_ntp_start();   // SMEPlatform.h: configTime / NTP.begin, per board
     if (!_ntpStarted) { _ntpSince = now; _lastHttpTime = 0; }  // try HTTP time at once
     _ntpStarted   = true;
     _lastTimeKick = now;
@@ -240,10 +242,10 @@ bool SMEClass::timeReady() {
 }
 
 bool SMEClass::tlsHeapOk(const char* what) {
-#if defined(ESP8266) || defined(ESP32)
+#if defined(SME_PLATFORM_ESP8266) || defined(SME_PLATFORM_ESP32) || defined(SME_PLATFORM_RP2)
   if (!sme_tls_heap_ok()) {
     SME_LOGF("[SME] low heap %u (<%u), defer %s\n",
-             (unsigned)ESP.getFreeHeap(), (unsigned)SME_MIN_TLS_HEAP, what);
+             (unsigned)sme_free_heap(), (unsigned)SME_MIN_TLS_HEAP, what);
     return false;
   }
 #else
@@ -269,7 +271,6 @@ void SMEClass::handleRegistration() {
   }
   _cloudFailSaid = false;
   _say(F("Device verified & registered with the cloud"));
-  _say(F("Device ID: "), _deviceId);
   SME_LOGF("[SME] registered: %s\n", _deviceId);
 
   if (strlen(_mqttHost) > 0) {
@@ -346,7 +347,6 @@ void SMEClass::flushTelemetry(bool mqttActive) {
   if (sent) {
     _flushAsap = false;            // first post-connect snapshot is out; resume coalescing
     if (!_firstDataSaid) {
-      _say(F("First data sent - check the app graph"));
       _firstDataSaid = true;
     }
   }

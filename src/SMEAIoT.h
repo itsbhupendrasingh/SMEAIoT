@@ -91,10 +91,12 @@ public:
   bool ledState() const { return smeLedIsOn(); }
 
   // Analog input, same units on both boards. -1 if it can't be read.
-  //   channel 0    : NuttyFi 2.0 A0  |  NuttyFi32 PORT-B1
-  //   channel 1..7 : NuttyFi32 PORT-B2..B8 (2 x ADS1115 on I2C bus 1)
-  int  analogReadMilliVolts(uint8_t channel = 0) { return smeAnalogMilliVolts(channel); }
-  int  analogRead(uint8_t channel = 0)           { return smeAnalogRaw(channel); }   // 0..SME_ADC_MAX
+  //   channel 0    : NuttyFi 2.0 A0  |  NuttyFi32 / ESP32 GPIO34 (ADC1)
+  //   channel 1..3 : NuttyFi32 / ESP32 GPIO35, GPIO32, GPIO33 (ADC1 pins)
+  // The names are in brackets so a core that turns analogRead(x) into a macro (Arduino
+  // Nano ESP32, "By Arduino pin") cannot rewrite these declarations.
+  int  (analogReadMilliVolts)(uint8_t channel = 0) { return smeAnalogMilliVolts(channel); }
+  int  (analogRead)(uint8_t channel = 0)           { return smeAnalogRaw(channel); }   // 0..SME_ADC_MAX
   bool analogAvailable(uint8_t channel = 0)      { return smeAnalogPresent(channel); }
 
   // false: no SME AIoT logo at start-up. Call before begin().

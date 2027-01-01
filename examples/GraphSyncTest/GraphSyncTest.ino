@@ -1,5 +1,6 @@
 /*
- * SME AIoT - Graph Sync Test        (NuttyFi 2.0 and NuttyFi32)
+ * SME AIoT - Graph Sync Test        (NuttyFi 2.0, NuttyFi32, Pico W, Nano RP2040 Connect ...)
+ * Guide & more examples: https://www.nuttyengineer.com/docs/examples/sdk-examples/
  *
  * Proves on one graph that pins published together arrive together. Four
  * values are published in the same function once a second, so they leave in
@@ -16,6 +17,9 @@
  * Board: Tools > Board >
  *   NuttyFi 2.0 : ESP8266 > "NodeMCU 1.0 (ESP-12E Module)"
  *   NuttyFi32   : esp32   > "ESP32 Dev Module"
+ *   Pico W / Pico 2 W : Raspberry Pi Pico/RP2040/RP2350 > "Raspberry Pi Pico W" / "Raspberry Pi Pico 2W"
+ *   Nano RP2040 Connect: Arduino Mbed OS Nano Boards > "Arduino Nano RP2040 Connect"
+ *                        (also install the WiFiNINA library)
  * Serial Monitor: 115200 baud.
  *
  * Fill in the five values below from your device in the SME AIoT app.
@@ -48,7 +52,11 @@ void sendTestValues()
   SME.publish(TP2, cosine);
   SME.publish(TP3, walk);
 
-  Serial.printf("TP0=%ld  TP1=%.1f  TP2=%.1f  TP3=%ld\n", counter, sine, cosine, walk);
+  // print() rather than printf(): the same on every board (the Nano RP2040 Connect has no Serial.printf)
+  Serial.print("TP0="); Serial.print(counter);
+  Serial.print("  TP1="); Serial.print(sine, 1);
+  Serial.print("  TP2="); Serial.print(cosine, 1);
+  Serial.print("  TP3="); Serial.println(walk);
   tick++;
 }
 
