@@ -1,31 +1,26 @@
-<p align="center">
-  <a href="https://www.nuttyengineer.com/sdk/"><img src="extras/banner.jpg" alt="SME AIoT SDK for Arduino" width="100%"></a>
-</p>
+# SME AIoT SDK
 
-<p align="center">
-  <img src="https://img.shields.io/badge/SDK-v1.0.0-2563eb" alt="SDK v1.0.0">
-  <img src="https://img.shields.io/badge/Arduino%20IDE-Library%20Manager-00979D" alt="Arduino Library Manager">
-  <img src="https://img.shields.io/badge/boards-ESP8266%20%C2%B7%20ESP32-0ea5e9" alt="ESP8266 and ESP32">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-16a34a" alt="MIT license"></a>
-  <a href="https://pypi.org/project/sme-aiot/"><img src="https://img.shields.io/badge/Python%20SDK-sme--aiot-3776AB" alt="Python SDK"></a>
-</p>
+A developer SDK for SME CloudWidgets devices on Wi-Fi boards: NuttyFi 2.0, NuttyFi32,
+any ESP8266 or ESP32, the Raspberry Pi Pico W family and the Arduino Nano RP2040
+Connect. You write the sketch and keep full control of the hardware; the SDK handles
+the connection, the batched sync and the security.
 
-<p align="center">
-  <b>Connect NuttyFi boards to the SME AIoT cloud in a few lines.</b><br>
-  You write the sketch and keep full control of the hardware; the SDK handles the connection, the batched sync and the security.
-</p>
+Version 1.1.0.
 
-<p align="center">
-  <a href="https://www.nuttyengineer.com/sdk/">SDK page</a> ·
-  <a href="https://www.nuttyengineer.com/docs/examples/">Examples</a> ·
-  <a href="https://www.nuttyengineer.com/project-builder/">Project Builder</a> ·
-  <a href="#install">Install</a> ·
-  <a href="#quick-start">Quick start</a> ·
-  <a href="CHANGELOG.md">Changelog</a> ·
-  <a href="https://github.com/itsbhupendrasingh/sme-aiot-python">Python SDK</a>
-</p>
+## What it does
 
----
+- **One batched sync.** Write one pin or a hundred; only the changed pins go out,
+  and they travel together in a single payload. Values can be integers, floats,
+  digital states or short strings.
+- **Both directions.** `publish()` sends device to cloud; `SME_LISTEN(TPx)` runs
+  when the dashboard writes a pin.
+- **MQTT first, HTTP fallback.** Real-time control over a persistent MQTT link
+  when the backend offers it (commands at QoS 1, telemetry at QoS 0), with HTTPS
+  taking over automatically whenever MQTT is not available.
+- **Verified TLS.** The server certificate is checked against a pinned root, so
+  the device will not talk to an imposter.
+- **Bounded by design.** Outbound traffic is rate limited and every buffer is a
+  fixed size, so a fast loop or a flood of commands cannot crash the firmware.
 
 ## Install
 
@@ -46,7 +41,44 @@ into your Arduino libraries directory as `SMEAIoT`:
 > `#include <SMEAIoT.h>`.
 
 Dependencies (Library Manager): **PubSubClient**, **ArduinoJson** (**v7**; v6 will not compile).
+Arduino Nano RP2040 Connect only: also **WiFiNINA**.
 Restart the IDE after copying.
+
+## Boards
+
+| Board | Board package (Tools › Board › Boards Manager) | Pick in Tools › Board |
+|---|---|---|
+| NuttyFi 2.0, NodeMCU, Wemos D1 mini | **esp8266** by ESP8266 Community | ESP8266 › *NodeMCU 1.0 (ESP-12E Module)* |
+| NuttyFi32, NuttyFi Fusion X, ESP32 / S2 / S3 / C3 / C5 / C6 boards, Arduino Nano ESP32 | **esp32** by Espressif Systems | esp32 › *ESP32 Dev Module* (or your board) |
+| ESP32-P4-Function-EV, FireBeetle 2 ESP32-P4 (Wi-Fi through their ESP32-C6) | **esp32** by Espressif Systems (3.x) | esp32 › your board |
+| Raspberry Pi Pico W, Pico 2 W | **Raspberry Pi Pico/RP2040/RP2350** by Earle F. Philhower, III | *Raspberry Pi Pico W* / *Raspberry Pi Pico 2W* |
+| Pimoroni Pico Plus 2W | same | *Pimoroni PicoPlus2W* |
+| Pimoroni Galactic Unicorn, Stellar Unicorn (a Pico W on the back) | same | *Raspberry Pi Pico W* |
+| Pimoroni Badger 2350 | same | *Raspberry Pi Pico 2W* |
+| Arduino Nano RP2040 Connect | **Arduino Mbed OS Nano Boards** by Arduino, plus the **WiFiNINA** library | *Arduino Nano RP2040 Connect* |
+
+Boards Manager URLs (File › Preferences › Additional boards manager URLs), one per line:
+
+- esp8266: `https://arduino.esp8266.com/stable/package_esp8266com_index.json`
+- esp32: `https://espressif.github.io/arduino-esp32/package_esp32_index.json`
+- Pico W family: `https://github.com/earlephilhower/arduino-pico/releases/download/global/package_rp2040_index.json`
+
+(Arduino Mbed OS Nano Boards needs no URL: it is in the Boards Manager list already.)
+
+Notes per board:
+
+- **Pico W family:** pick the **W** board. The plain *Raspberry Pi Pico* has no Wi-Fi and
+  the SDK stops with a message saying so. To save pin values to flash
+  (`SME_STATE_PERSIST 1`) pick a *Flash Size* with a file system (e.g. "2MB (Sketch: 1MB,
+  FS: 1MB)").
+- **Arduino Nano RP2040 Connect:** Wi-Fi and TLS run on its u-blox NINA-W102 chip, which
+  checks the server certificate with its own root certificates. Keep the NINA firmware up
+  to date (Tools › WiFi101 / WiFiNINA Firmware Updater). There is no flash store on this
+  board (`SME_STATE_PERSIST` stays 0). Use the **Arduino Mbed OS Nano Boards** package: the
+  RP2040 package's *Arduino Nano RP2040 Connect* entry has no Wi-Fi.
+- **Rejoining Wi-Fi:** ESP boards rejoin a dropped network by themselves. The Pico W and
+  the Nano RP2040 Connect do not, so the SDK rejoins for them 8 s after a drop
+  (`SME_WIFI_REJOIN_DELAY`), then every 20 s while the network is away.
 
 ## Quick start
 
@@ -72,39 +104,7 @@ void loop() {
 }
 ```
 
-## Next steps
-
-- 📘 **[Examples](https://www.nuttyengineer.com/docs/examples/)**: project templates for every board: the code, the parts, the wiring and the app widgets.
-- 🧩 **[Project Builder](https://www.nuttyengineer.com/project-builder/)**: pick a NuttyFi board and parts, and get a complete SME AIoT program with the pins already set.
-- ⬇️ **[SDK page](https://www.nuttyengineer.com/sdk/)**: both SDKs, what's new, checksums and older versions.
-
-## Why this SDK
-
-- **One batched sync.** Write one pin or a hundred; only the changed pins go out,
-  and they travel together in a single payload. Values can be integers, floats,
-  digital states or short strings.
-- **Both directions.** `publish()` sends device to cloud; `SME_LISTEN(TPx)` runs
-  when the dashboard writes a pin.
-- **MQTT first, HTTP fallback.** Real-time control over a persistent MQTT link
-  when the backend offers it (commands at QoS 1, telemetry at QoS 0), with HTTPS
-  taking over automatically whenever MQTT is not available.
-- **Verified TLS.** The server certificate is checked against a pinned root, so
-  the device will not talk to an imposter.
-- **Bounded by design.** Outbound traffic is rate limited and every buffer is a
-  fixed size, so a fast loop or a flood of commands cannot crash the firmware.
-
-## Supported boards
-
-| Board | In Tools > Board | Chip |
-|---|---|---|
-| NuttyFi 2.0 | ESP8266 > NodeMCU 1.0 (ESP-12E Module) | ESP8266 |
-| NuttyFi32 | esp32 > ESP32 Dev Module | ESP32 |
-
-Linux boards (Raspberry Pi, Jetson, Coral and others) use the same calls through the
-[Python SDK](https://pypi.org/project/sme-aiot/): `pip install sme-aiot`.
-
-<details>
-<summary><b>How a device connects</b></summary>
+## How a device connects
 
 1. **Power on**: `SME.begin()` prints the logo and starts joining WiFi.
 2. **WiFi**: the router lets the board in (usually 2–8 s). If it has not joined after
@@ -127,12 +127,12 @@ If MQTT drops, the broker marks the board offline after about 15 s and the board
 carries on over HTTPS (data, commands every 0.4 s, a heartbeat every 30 s) until MQTT is
 back, then steps 5–7 repeat. If WiFi drops, the board waits and continues from step 5.
 
-</details>
-
 ## Examples
 
-In Arduino IDE: File › Examples › SME AIoT. Each sketch works unchanged on NuttyFi 2.0
-and NuttyFi32 (pick the board in Tools › Board). No extra libraries or wiring needed.
+In Arduino IDE: File › Examples › SME AIoT. Each sketch works unchanged on every board
+above (pick the board in Tools › Board). No extra libraries or wiring needed, except a
+push button for ButtonToLEDWidget on boards without one (Pico W: GP15 to GND; Nano
+RP2040 Connect: D2 to GND).
 
 | Example | What it does | App widget |
 |---|---|---|
@@ -147,9 +147,7 @@ and NuttyFi32 (pick the board in Tools › Board). No extra libraries or wiring 
 Each sketch has five values to fill in at the top: Dashboard ID, device token, firmware
 version, WiFi name and password.
 
-More project templates, with the parts and the wiring: the [Examples page](https://www.nuttyengineer.com/docs/examples/).
-
-## One pin map for both boards
+## One pin map for every board
 
 Write sketches with these names and the SDK picks the GPIO for the board selected in
 Tools › Board (NuttyFi 2.0: ESP8266 › *NodeMCU 1.0*; NuttyFi32: esp32 › *ESP32 Dev
@@ -167,15 +165,31 @@ Module*). All values are in `src/SMEBoard.h`.
 | analog channel 0 | A0 | PORT-B1 (ADS1115 #1) |
 | analog channels 1–7 | — | PORT-B2 … B8 |
 
+The same names on the Pico W family and the Arduino Nano RP2040 Connect:
+
+| Name | Pico W family | Nano RP2040 Connect |
+|---|---|---|
+| `SME_LED` (use `SME.led()`) | the on-board LED, on = HIGH | D13, on = HIGH |
+| `SME_BUTTON` | GP15 (wire a button to GND) | D2 (wire a button to GND) |
+| `SME_ONEWIRE` / `SME_PORT_A1` | GP2 | D4 |
+| `SME_SDA`, `SME_SCL` | GP4, GP5 | A4, A5 |
+| `SME_GPIO_FREE1` … `4` | GP6, 7, 8, 9 | D3, D5, D6, D7 |
+| analog channels 0–2 | GP26, GP27, GP28 (12-bit) | A0, A1, A2 (12-bit) |
+| analog channel 3 | — | A3 |
+
+`#define SME_BUTTON <pin>` before `#include <SMEAIoT.h>` picks another button pin.
+
 On NuttyFi 2.0, GPIO4 is both the single-wire port and I2C SDA: use one or the other.
 Board flags for your own `#if`: `SME_BOARD_NUTTYFI2`, `SME_BOARD_NUTTYFI32`,
-`SME_HAS_I2C1`, `SME_ANALOG_CHANNELS` (1 / 8).
+`SME_BOARD_GENERIC` (Pico W family, Nano RP2040 Connect), `SME_HAS_I2C1`,
+`SME_ANALOG_CHANNELS` (1 / 8 / 3 / 4), and the Wi-Fi stack: `SME_PLATFORM_ESP8266`,
+`SME_PLATFORM_ESP32`, `SME_PLATFORM_RP2`, `SME_PLATFORM_NINA`.
 
 ```cpp
 SME.led(true);                  // status LED on (polarity handled), SME.ledState()
 SME.analogReadMilliVolts();     // channel 0: 0..~3300 mV on both boards
 SME.analogReadMilliVolts(5);    // NuttyFi32 PORT-B6
-SME.analogRead(ch);             // raw, 0..SME_ADC_MAX (1023 / 32767)
+SME.analogRead(ch);             // raw, 0..SME_ADC_MAX (1023 / 32767 / 4095)
 SME.analogAvailable(ch);        // false if that channel or ADS1115 isn't there
 // the analog calls return -1 when the channel can't be read
 ```
@@ -230,7 +244,7 @@ and call `Serial.begin(115200)` before `SME.begin()`. The Serial Monitor then sh
 |_____/|_|  |_|______| /_/    \_\_____\___/|_|
 
 v1.0.0 on NuttyFi2.0
-Firmware: 1.0.0
+Firmware: 0.0.1
 
 [SME] Connecting to WiFi "Your_WiFi"...
 [SME] WiFi connected, IP 192.168.1.50
@@ -255,8 +269,7 @@ the token, passwords, MQTT login, dashboard id, server addresses or memory. `SME
 before `SME.begin()` keeps the status lines but hides the logo. The Messenger's chat
 lines (`[APP -> DEVICE]`, `[DEVICE -> APP]`) always show, with or without `SME_PRINT`.
 
-<details>
-<summary><b>Latency</b></summary>
+## Latency
 
 Values published within 200 ms of each other are collected and leave together in one
 message (`SME_FLUSH_INTERVAL`), so graph lines share one timestamp. Right after MQTT
@@ -269,8 +282,6 @@ values. Otherwise:
 | MQTT: almost none; HTTPS: one request (about 0.2-1 s on ESP8266) | how it is sent |
 | app -> device over HTTPS (no MQTT): up to 0.4 s | polling, `SME_COMMAND_POLL_INTERVAL` |
 | more than 8 sends at once, then 5 a second | the rate limit that protects the server (`SME_RATE_BURST`, `SME_RATE_PER_SEC`); the latest value always goes out |
-
-</details>
 
 ## Timers (SME.clock)
 
@@ -342,8 +353,7 @@ This SDK gives the developer the identity directly — there is no on-device
 pairing screen. Create a device on the SME app, copy its **Dashboard ID** and
 **token**, and pass them to `begin()`.
 
-<details>
-<summary><b>Tuning</b></summary>
+## Tuning
 
 Settings live in `src/SMEConfig.h`; change them there. (A `#define` in the sketch
 only reaches the sketch itself, not the SDK's own files.) Common ones:
@@ -365,11 +375,3 @@ only reaches the sketch itself, not the SDK's own files.) Common ones:
 | `SME_JSON_CAPACITY` | 2048 | bytes per batched payload |
 | `SME_TLS_VERIFY` | 1 | verify the API certificate |
 | `SME_MQTT_TLS_VERIFY` | follows `SME_TLS_VERIFY` | verify the broker certificate |
-
-</details>
-
----
-
-<p align="center">
-  Made by <a href="https://www.nuttyengineer.com/">Nutty Engineer</a> · SME AIoT · MIT license
-</p>

@@ -3,22 +3,22 @@
 #include "../SMEConfig.h"
 #include "SMECerts.h"
 
-#if defined(ESP8266)
-  #include <ESP8266WiFi.h>
-  #include <WiFiClientSecure.h>
-#elif defined(ESP32)
-  #include <WiFi.h>
-  #include <WiFiClientSecure.h>
-#endif
+#include "../SMEPlatform.h"   // WiFiClientSecure / WiFiSSLClient (SMESecureClient)
 
 // One place that decides how a secure socket is set up, shared by the HTTP and
 // MQTT paths. When `verify` is true the server certificate is checked against
 // the pinned root; the device clock must be set (NTP) first or the check fails.
 // HTTPS and the MQTT broker can verify independently, since their certificates
 // may come from different issuers.
-inline void sme_tls_setup(WiFiClientSecure& client, bool verify) {
+// NuttyFi 2.0 and the Pico W family use BearSSL; the ESP32 takes the PEM. On the
+// Nano RP2040 Connect the NINA chip checks the certificate against its own root
+// store (ISRG Root X1 included), so there is nothing to set up here.
+inline void sme_tls_setup(SMESecureClient& client, bool verify) {
+#if defined(SME_PLATFORM_NINA)
+  (void)client; (void)verify;
+#else
   if (verify) {
-  #if defined(ESP8266)
+  #if defined(SME_TLS_BEARSSL)
     static BearSSL::X509List trust(SME_ROOT_CA_PEM);
     client.setTrustAnchors(&trust);
     client.setBufferSizes(4096, 1024);
@@ -27,10 +27,11 @@ inline void sme_tls_setup(WiFiClientSecure& client, bool verify) {
   #endif
   } else {
     client.setInsecure();
-  #if defined(ESP8266)
+  #if defined(SME_TLS_BEARSSL)
     client.setBufferSizes(4096, 1024);
   #endif
   }
+#endif
 }
 
 // Socket timeout in MILLISECONDS on every board.
@@ -60,8 +61,8 @@ inline void sme_set_timeout_ms(TClient& client, unsigned long ms) {
 // retries later instead. ESP32 has ample heap, so this is a no-op there
 // (SME_MIN_TLS_HEAP = 0).
 inline bool sme_tls_heap_ok() {
-#if defined(ESP8266) || defined(ESP32)
-  return ESP.getFreeHeap() >= SME_MIN_TLS_HEAP;
+#if defined(SME_PLATFORM_ESP8266) || defined(SME_PLATFORM_ESP32) || defined(SME_PLATFORM_RP2)
+  return sme_free_heap() >= SME_MIN_TLS_HEAP;
 #else
   return true;
 #endif

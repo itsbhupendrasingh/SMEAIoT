@@ -4,10 +4,13 @@
 #include "../internal/SMELog.h"
 #include "SMETls.h"
 
-#if defined(ESP8266)
+#if defined(SME_PLATFORM_ESP8266)
   #include <ESP8266HTTPClient.h>
-#elif defined(ESP32)
+#elif defined(SME_PLATFORM_ESP32) || defined(SME_PLATFORM_RP2)
   #include <HTTPClient.h>
+#elif defined(SME_PLATFORM_NINA)
+  #include "SMEHttpLite.h"   // the Mbed core has no HTTPClient: a small one over the NINA TLS socket
+  typedef SMEHttpLiteT<SMESecureClient> HTTPClient;
 #endif
 
 #include <ArduinoJson.h>
@@ -57,9 +60,9 @@ private:
   // next call starts fresh.
   void finish(HTTPClient& http, bool connectionOk);
 
-  WiFiClientSecure _client;
+  SMESecureClient _client;
   bool _keepAlive = true;
-#if defined(ESP8266)
+#if defined(SME_TLS_BEARSSL)
   BearSSL::Session _session;   // caches the TLS session so re-handshakes are fast
 #endif
 

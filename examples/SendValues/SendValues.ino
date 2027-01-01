@@ -1,5 +1,6 @@
 /*
- * SME AIoT - Send Values        (NuttyFi 2.0 and NuttyFi32)
+ * SME AIoT - Send Values        (NuttyFi 2.0, NuttyFi32, Pico W, Nano RP2040 Connect ...)
+ * Guide & more examples: https://www.nuttyengineer.com/docs/examples/sdk-examples/
  *
  * Send values from the board to the app every second.
  *
@@ -10,6 +11,9 @@
  * Board: Tools > Board >
  *   NuttyFi 2.0 : ESP8266 > "NodeMCU 1.0 (ESP-12E Module)"
  *   NuttyFi32   : esp32   > "ESP32 Dev Module"
+ *   Pico W / Pico 2 W : Raspberry Pi Pico/RP2040/RP2350 > "Raspberry Pi Pico W" / "Raspberry Pi Pico 2W"
+ *   Nano RP2040 Connect: Arduino Mbed OS Nano Boards > "Arduino Nano RP2040 Connect"
+ *                        (also install the WiFiNINA library)
  * Serial Monitor: 115200 baud.
  *
  * Fill in the five values below from your device in the SME AIoT app.

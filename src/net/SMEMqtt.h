@@ -2,13 +2,7 @@
 
 #include "../SMEConfig.h"
 #include "../internal/SMELog.h"
-#include "SMETls.h"
-
-#if defined(ESP8266)
-  #include <ESP8266WiFi.h>
-#elif defined(ESP32)
-  #include <WiFi.h>
-#endif
+#include "SMETls.h"   // also brings in SMEPlatform.h
 
 #include <PubSubClient.h>
 
@@ -42,7 +36,7 @@ private:
   void handle(byte* payload, unsigned int len);
 
   PubSubClient     _mqtt;
-  WiFiClientSecure _tls;
+  SMESecureClient  _tls;
   WiFiClient       _plain;
 
   SMEClass*   _core = nullptr;

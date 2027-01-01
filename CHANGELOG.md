@@ -1,5 +1,34 @@
 # Changelog
 
+## 1.1.0 (2026-11-24): more Wi-Fi boards
+
+- **New boards:** Raspberry Pi Pico W and Pico 2 W, Pimoroni Pico Plus 2W, Galactic
+  Unicorn, Stellar Unicorn and Badger 2350 (Raspberry Pi Pico/RP2040/RP2350 package by
+  Earle Philhower), and the Arduino Nano RP2040 Connect (Arduino Mbed OS Nano Boards +
+  WiFiNINA). Every ESP32 and ESP8266 board works as before, including the Arduino Nano
+  ESP32 and the ESP32-P4 boards with an ESP32-C6 for Wi-Fi.
+- The same sketch, calls and examples on every board. The board-specific parts are in
+  one new file, `src/SMEPlatform.h` (Wi-Fi start, TLS socket, network time, free memory,
+  MAC address).
+- Pico W family: Wi-Fi joins without blocking (`beginNoBlock`), the radio stays awake
+  for MQTT, BearSSL with the pinned root (as on NuttyFi 2.0), network time from NTP,
+  LittleFS for the flash store.
+- Nano RP2040 Connect: the NINA chip does the TLS (its own root certificates); a small
+  HTTP/1.1 client (`src/net/SMEHttpLite.h`: keep-alive, Content-Length or chunked
+  bodies, timeouts) stands in for HTTPClient, which the Mbed core has not got. Time comes
+  from the NINA chip.
+- Boards without auto reconnect (Pico W, Nano RP2040 Connect): the SDK rejoins 8 s after
+  a drop (`SME_WIFI_REJOIN_DELAY`), then every `SME_WIFI_RETRY_INTERVAL`.
+- Pin names for the new boards (`SME_LED`, `SME_BUTTON`, `SME_SDA`/`SME_SCL`, free GPIOs,
+  analog channels through the board's 12-bit ADC). `SME_BUTTON` can be set in the sketch.
+- GraphSimulated and GraphSyncTest print with `print()` instead of `printf()` (the Mbed
+  core's Serial has no `printf`); the output is the same.
+- Tests: the suite now runs for ESP32, ESP8266, Pico W and Nano RP2040 Connect, with
+  tests for the HTTP client, the rejoin, NINA time and the new pin maps. The stand-ins
+  are up to date with the 1.0.0 sources again (`setSleep`, `macAddress(mac)`, the MAC
+  client id, the presence beacon, the 16 KB ESP8266 memory floor) and the example
+  builds compile again.
+
 ## 1.0.0 (2026-11-23): first public release
 
 - Connects to the SME AIoT cloud (production). `SME.setServerUrl(url)` before `SME.begin()` points a sketch at another server.

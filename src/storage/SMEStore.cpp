@@ -12,8 +12,15 @@
   #if defined(ESP_ARDUINO_VERSION_MAJOR) && ESP_ARDUINO_VERSION_MAJOR >= 2
     #define SME_STORE_HAS_FS 1                    // ESP32 core 2.x / 3.x: LittleFS built in
   #endif
+#elif defined(ARDUINO_ARCH_MBED)
+  // Nano RP2040 Connect (Mbed core): no LittleFS here, so no flash store.
+  #if SME_STATE_PERSIST
+    #error "SME_STATE_PERSIST 1 needs LittleFS, which the Arduino Nano RP2040 Connect (Mbed core) does not have. Leave it at 0."
+  #endif
 #else
-  #define SME_STORE_HAS_FS 1                      // NuttyFi 2.0 (ESP8266) and the host tests
+  // NuttyFi 2.0 (ESP8266), the Pico W family (LittleFS in the core: pick a Flash Size
+  // with an FS in Tools to use it) and the host tests.
+  #define SME_STORE_HAS_FS 1
 #endif
 #if SME_STATE_PERSIST || defined(SME_STORE_HAS_FS)
 

@@ -24,7 +24,7 @@ void SMEMqtt::configure(const char* host, uint16_t port, const char* deviceId,
   // industry-standard MQTT client id. This matches the units that stay rock-solid in the broker log
   // (smeiot-<MAC>), vs the churning ones that used a changing id.
   uint8_t _mac[6];
-  WiFi.macAddress(_mac);
+  sme_mac(_mac);   // most significant byte first on every board
   snprintf(_clientId, sizeof(_clientId), "smeiot-%02X%02X%02X%02X%02X%02X",
            _mac[0], _mac[1], _mac[2], _mac[3], _mac[4], _mac[5]);
 
